@@ -1,0 +1,29 @@
+:root {
+    --bg: #121212;
+    --bg-overlay: 0.8;
+
+    --text: #eee;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--text);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background: 
+        linear-gradient(rgba(0, 0, 0, var(--bg-overlay)),
+        rgba(0, 0, 0, var(--bg-overlay))),
+        url("../assets/ditherbliss.webp") center / cover no-repeat;   
+}
