@@ -1,7 +1,10 @@
 :root {
+
+    --column-width: 1200px;
+
+    /* colors */
     --bg: #121212;
     --bg-overlay: 0.8;
-
     --text: #eee;
 
     /* fonts */
@@ -32,4 +35,14 @@ body::before {
         linear-gradient(rgba(0, 0, 0, var(--bg-overlay)),
         rgba(0, 0, 0, var(--bg-overlay))),
         url("../assets/ditherbliss.webp") center / cover no-repeat;   
+}
+
+.container {
+    max-width: var(--column-width);
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+main {
+    padding-bottom: 4rem;
 }
