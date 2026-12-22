@@ -3,6 +3,10 @@
     --bg-overlay: 0.8;
 
     --text: #eee;
+
+    /* fonts */
+    --font-sans: var(--font-geist), sans-serif;
+    --font-mono: var(--font-geist-mono), monospace;
 }
 
 html {
@@ -13,6 +17,8 @@ body {
     isolation: isolate;
     background: var(--bg);
     color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
 }
 
 body::before {
