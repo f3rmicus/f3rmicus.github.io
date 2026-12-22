@@ -7,6 +7,10 @@
     --bg-overlay: 0.8;
     --text: #eee;
 
+    /* nav */
+    --bg-menu: #0d0d0d;
+    --border: rgba(255, 255, 255, 0.15);
+
     /* fonts */
     --font-sans: var(--font-geist), sans-serif;
     --font-mono: var(--font-geist-mono), monospace;
