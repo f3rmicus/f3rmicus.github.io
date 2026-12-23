@@ -8,6 +8,7 @@
     --text: #eee;
     --text-strong: #fff;
     --text-muted: #8a8a8a;
+    --text-soft: #b5b5b5;
 
     /* nav */
     --bg-menu: #0d0d0d;
@@ -44,6 +45,7 @@ body::before {
 }
 
 .container {
+    width: 100%;
     max-width: var(--column-width);
     margin-inline: auto;
     padding-inline: 1rem;
