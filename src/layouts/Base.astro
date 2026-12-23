@@ -2,6 +2,7 @@
 import "../styles/main.css";
 
 import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
 
 import { Font } from "astro:assets";
 import { SITE } from "../site";
@@ -33,6 +34,7 @@ const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
         <main>
             <slot />
         </main>
+        <Footer />
     </div>
 </body>
 </html>

@@ -6,6 +6,8 @@
     --bg: #121212;
     --bg-overlay: 0.8;
     --text: #eee;
+    --text-strong: #fff;
+    --text-muted: #8a8a8a;
 
     /* nav */
     --bg-menu: #0d0d0d;
