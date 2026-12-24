@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    post: CollectionEntry<"blog">;
+    stacked?: boolean;    
+}
+
+const { post, stacked = false } = Astro.props;
+---
+
+<a class:list={["card", { stacked }]} href={`/blog/${post.id}`}>
+    
+    {post.data.image && (
+        <Image class="card-img" src={post.data.image} alt="" width={640} height={320} />
+    )}
+
+    <div class="card-info">
+        <h2><span class="card-title">{post.data.title}</span></h2>
+        {post.data.description && <p class="card-desc">{post.data.description}</p>}
+        <time datetime={post.data.date.toISOString()}>
+            {post.data.date.toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+            })}
+        </time>
+    </div>
+</a>
+
+<style>
+.card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1.1rem;
+    color: inherit;
+    text-decoration: none;
+    background: var(--surface);
+    border-radius: var(--radius-l);
+    transition: box-shadow 0.25s ease;
+}
+
+.card:hover, .card:focus-visible {
+    box-shadow: inset 0 0 8px 1px var(--glow);
+}
+
+/* image */
+.card-img {
+    flex: 0 0 auto;
+    width: 120px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: var(--radius-s);
+}
+
+.card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* title */
+.card h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+.card-title {
+    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0 2px;
+    transition: background-size 0.3s ease;
+}
+
+.card:hover .card-title, .card:focus-visible .card-title {
+    background-size: 100% 2px;
+}
+
+.card-desc {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+}
+
+.card time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* column layout */
+.card.stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+}
+
+.stacked .card-img {
+    width: 100%;
+    height: 160px;
+}
+
+@media (max-width: 768px) {
+    .card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+    .card-img {
+        width: 100%;
+        height: 160px;
+    }
+}
+</style>
+
