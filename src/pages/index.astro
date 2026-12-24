@@ -1,5 +1,11 @@
 ---
+import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import PostCard from "../components/PostCard.astro";
+
+const latest = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+).slice(0, 2);
 ---
 
 <Base>
@@ -10,4 +16,54 @@ import Base from "../layouts/Base.astro";
 
         <p>Outside of tech, I enjoy going for runs and working out. I also enjoy trekking, reading (currently reading: <b>There Is No Antimemetics Division</b> by <b>qntm</b>), playing the clarinet, photography and listening to music (you can check out my <a href="https://open.spotify.com/user/31ovdejjofe7goruynqxrcieekum" target="_blank" rel="noopener noreferrer">Spotify</a>.)</p>
     </div>
+
+    <section>
+        <h2>Latest posts</h2>
+
+        <ul class="grid grid-2">
+            {latest.map((post) => (
+                <li>
+                    <PostCard post={post} stacked />
+                </li>
+            ))}
+        </ul>
+        <p class="more">See <a href="/blog" class="link">more</a> of my work!</p>
+    </section>
 </Base>
+
+<style>
+section {
+    margin-top: 3rem;
+}
+
+section h2 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+}
+
+.grid {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grid li {
+    display: flex;
+}
+
+.more {
+    margin: 1rem 0 0;
+}
+
+@media (max-width: 768px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
