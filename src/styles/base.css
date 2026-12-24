@@ -1,14 +1,26 @@
 :root {
 
     --column-width: 1200px;
+    --gap: 1.25rem;
 
     /* colors */
     --bg: #121212;
     --bg-overlay: 0.8;
     --text: #eee;
     --text-strong: #fff;
-    --text-muted: #8a8a8a;
     --text-soft: #b5b5b5;
+    --text-muted: #8a8a8a;
+    --link: #317efb;
+    --link-hover: #7aa8fd;
+
+    /* surfaces and borders */
+    --surface: rgba(255, 255, 255, 0.04);
+    --border-strong: rgba(255, 255, 255, 0.4);
+
+    /* radius */
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 16px;
 
     /* nav */
     --bg-menu: #0d0d0d;
