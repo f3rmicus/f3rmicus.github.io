@@ -11,9 +11,9 @@ import Base from "../layouts/Base.astro";
         </p>
 
         <p class="links">
-            <a href="/" class="link-404">Go home</a>
+            <a href="/" class="link">Go home</a>
             <span>or</span>
-            <a href="/blog" class="link-404">Read the blog!</a>
+            <a href="/blog" class="link">Read the blog!</a>
         </p>
     </section>
 </Base>
@@ -56,21 +56,4 @@ h1 {
     margin-top: 1.5rem;
     color: var(--text-muted);
 }
-
-.link-404 {
-    color: var(--link);
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.link-404:hover {
-    color: var(--link-hover);
-}
-
-.link-404:focus-visible {
-    outline: 1px solid var(--link);
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
 </style>
