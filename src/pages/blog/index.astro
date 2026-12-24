@@ -11,13 +11,17 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 <Base title="Blog">
     <h1>Blog</h1>
 
-    <ul class="posts">
+    {posts.length > 0 ? (
+        <ul class="posts">
         {posts.map((post) => (
            <li>
                 <PostCard post={post} />
            </li> 
         ))}
-    </ul>
+        </ul>
+    ) : (
+        <p class="empty">No posts published yet.</p>
+    )}
 </Base>
 
 <style>
@@ -32,5 +36,10 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 
 .posts li {
     display: flex;
+}
+
+.empty {
+    color: var(--text-muted);
+    margin: 1.5rem 0 0;
 }
 </style>
