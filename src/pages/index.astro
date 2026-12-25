@@ -2,6 +2,8 @@
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import PostCard from "../components/PostCard.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { projects } from "../data/projects";
 
 const latest = (await getCollection("blog", ({ data }) => !data.draft)).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -9,18 +11,20 @@ const latest = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 ---
 
 <Base>
+    <!-- about me -->
     <div class="prose">
         <h1>Who Am I?</h1>
 
-        <p>Hey there! I'm Arjit. Althought you may know me as <i>fermicus</i>. I'm a 22 year old computer science grad who loves to hack, write software and work on hardware projects with my handy ESP32-S3. This website is my personal site where you'll come across my project and CTF write-ups as well as movie reviews and some of my scattered thoughts. Feel free to roam around and check out the <a href="/blog">Blog</a>!</p>
+        <p>Hey there! I'm Arjit. Although you may know me as <i>fermicus</i>. I'm a 22 year old computer science grad who loves to hack, write software and work on hardware projects with my handy ESP32-S3. This website is my personal site where you'll come across my project and CTF write-ups as well as movie reviews and some of my scattered thoughts. Feel free to roam around and check out the <a href="/blog">Blog</a>!</p>
 
         <p>Outside of tech, I enjoy going for runs and working out. I also enjoy trekking, reading (currently reading: <b>There Is No Antimemetics Division</b> by <b>qntm</b>), playing the clarinet, photography and listening to music (you can check out my <a href="https://open.spotify.com/user/31ovdejjofe7goruynqxrcieekum" target="_blank" rel="noopener noreferrer">Spotify</a>.)</p>
     </div>
 
+    <!-- blog posts -->
     <section>
         <h2>Latest posts</h2>
 
-        <ul class="grid grid-2">
+        <ul class="grid grid-3">
             {latest.map((post) => (
                 <li>
                     <PostCard post={post} stacked />
@@ -28,6 +32,20 @@ const latest = (await getCollection("blog", ({ data }) => !data.draft)).sort(
             ))}
         </ul>
         <p class="more">See <a href="/blog" class="link">more</a> of my work!</p>
+    </section>
+
+    <!-- personal projects -->
+    <section>
+        <h2>Projects</h2>
+
+        <ul class="grid grid-3">
+            {projects.map((project) => (
+                <li>
+                    <ProjectCard project={project} />
+                </li>
+            ))}
+        </ul>
+        <p class="more">Find more of my work on <a href="https://github.com/f3rmicus" class="link" target="_blank" rel="noopener noreferrer">Github</a>.</p>
     </section>
 </Base>
 
@@ -53,6 +71,10 @@ section h2 {
     grid-template-columns: repeat(2, 1fr);
 }
 
+.grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .grid li {
     display: flex;
 }
@@ -62,7 +84,7 @@ section h2 {
 }
 
 @media (max-width: 768px) {
-    .grid-2 {
+    .grid-2, .grid-3 {
         grid-template-columns: 1fr;
     }
 }
