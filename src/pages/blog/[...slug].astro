@@ -1,0 +1,98 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
+import { readingTime } from "../../lib/reading-time";
+
+export async function getStaticPaths() {
+    const posts = await getCollection("blog");
+
+    return posts.map((post) => ({
+        params: { slug: post.id },
+        props: { post },
+        // TODO: add prev and next post
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const time = readingTime(post.body);
+
+// TODO: TOC
+---
+
+<Base title={post.data.title} description={post.data.description}>
+
+    <!-- TODO: post info (title, description, date, read time) -->
+    <header class="post-header">
+        <h1>{post.data.title}</h1>
+
+        {post.data.description && (
+            <p class="post-description">{post.data.description}</p>
+        )}
+
+        <!-- data and read time -->
+        <p class="post-meta">
+            <time datetime={post.data.date.toISOString()}>
+                {post.data.date.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                })}
+            </time>
+
+            <span aria-hidden="true">•</span>
+            <span>{time} min read</span>
+        </p>
+    </header>
+
+    {post.data.image && (
+        <Image class="post-image" src={post.data.image} width={1200} loading="eager" alt="" />
+    )}
+
+    <!-- post content -->
+    <div class="prose">
+        <Content />
+    </div>
+
+    <!-- TODO: TOC -->
+</Base>
+
+<style>
+.post-header {
+    margin-bottom: 2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #fff;
+}
+
+.post-header h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.post-description {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    color: #eee;
+}
+
+.post-meta {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.post-image {
+    display: block;
+    width: 100%;
+    max-height: 640px;
+    height: auto;
+    object-fit: cover;
+    margin-bottom: 2rem;
+    border-radius: var(--radius-m);
+}
+</style>
