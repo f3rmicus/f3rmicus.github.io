@@ -35,7 +35,7 @@ const { post, stacked = false } = Astro.props;
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 0.8rem 1.1rem;
+    padding: 0.6rem;
     color: inherit;
     text-decoration: none;
     background: var(--surface);
@@ -50,8 +50,9 @@ const { post, stacked = false } = Astro.props;
 /* image */
 .card-img {
     flex: 0 0 auto;
-    width: 120px;
-    height: 80px;
+    height: 140px;
+    width: auto;
+    aspect-ratio: 5 / 3;
     object-fit: cover;
     border-radius: var(--radius-s);
 }
@@ -88,7 +89,7 @@ const { post, stacked = false } = Astro.props;
     color: var(--text-muted);
 }
 
-/* column layout */
+/* column layout in home page */
 .card.stacked {
     flex-direction: column;
     align-items: stretch;
@@ -97,7 +98,8 @@ const { post, stacked = false } = Astro.props;
 
 .stacked .card-img {
     width: 100%;
-    height: 160px;
+    height: auto;
+    aspect-ratio: 5 / 3;
 }
 
 @media (max-width: 768px) {
@@ -108,7 +110,8 @@ const { post, stacked = false } = Astro.props;
     }
     .card-img {
         width: 100%;
-        height: 160px;
+        height: auto;
+        aspect-ratio: 5 / 3;
     }
 }
 </style>
