@@ -4,4 +4,3 @@ description: "How I made my first IoT project and my thought process as a beginn
 date: "2026-12-25"
 image: "./assets/esp32-iot.webp"
 ---
-

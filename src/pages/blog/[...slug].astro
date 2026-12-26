@@ -4,97 +4,123 @@ import { getCollection, render } from "astro:content";
 import { Image } from "astro:assets";
 import { readingTime } from "../../lib/reading-time";
 import PostNav from "../../components/PostNav.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
 
 export async function getStaticPaths() {
-    const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-        (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-    );
+  const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
 
-    return posts.map((post, i) => ({
-        params: { slug: post.id },
-        props: { 
-            post,
-            next: posts[i - 1],
-            prev: posts[i + 1], 
-        },
-    }));
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      next: posts[i - 1],
+      prev: posts[i + 1],
+    },
+  }));
 }
 
 const { post, prev, next } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const time = readingTime(post.body);
 
-// TODO: TOC
+const tocItems = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const hasToc = tocItems.length > 1;
 ---
 
 <Base title={post.data.title} description={post.data.description}>
-
-    <!-- TODO: post info (title, description, date, read time) -->
-    <header class="post-header">
+  <div class:list={["layout", { "has-toc": hasToc }]}>
+    <article>
+      <header class="post-header">
+        <!-- title and description -->
         <h1>{post.data.title}</h1>
 
         {post.data.description && (
-            <p class="post-description">{post.data.description}</p>
+          <p class="post-description">{post.data.description}</p>
         )}
 
         <!-- data and read time -->
         <p class="post-meta">
-            <time datetime={post.data.date.toISOString()}>
-                {post.data.date.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                })}
-            </time>
+          <time datetime={post.data.date.toISOString()}>
+            {post.data.date.toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
+          </time>
 
-            <span aria-hidden="true">•</span>
-            <span>{time} min read</span>
+          <span aria-hidden="true">•</span>
+          <span>{time} min read</span>
         </p>
-    </header>
+      </header>
 
-    {post.data.image && (
-        <Image class="post-image" src={post.data.image} width={1920} quality={100} loading="eager" alt="" />
-    )}
+      <!-- header image -->
+      {post.data.image && (
+        <Image
+          class="post-image"
+          src={post.data.image}
+          width={1920}
+          quality={100}
+          loading="eager"
+          alt=""
+        />
+      )}
 
-    <!-- post content -->
-    <div class="prose">
+      <!-- post content -->
+      <div class="prose">
         <Content />
-    </div>
+      </div>
+    </article>
 
-    <!-- TODO: TOC -->
+    {hasToc && <TableOfContents items={tocItems} />}
+  </div>
 
-    <PostNav prev={prev} next={next} />
+  <PostNav prev={prev} next={next} />
 </Base>
 
 <style>
-.post-header {
+  .layout.has-toc {
+    display: block;
+  }
+
+  @media (min-width: 769px) {
+    .layout.has-toc {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+
+  .post-header {
     margin-bottom: 2rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid #fff;
-}
+    border-bottom: 1px solid var(--text-strong);
+  }
 
-.post-header h1 {
+  .post-header h1 {
     margin: 0 0 0.5rem;
     font-size: clamp(1.8rem, 4vw, 2.5rem);
     font-weight: 500;
     line-height: 1.25;
-}
+  }
 
-.post-description {
+  .post-description {
     margin: 0 0 0.25rem;
     font-size: 1rem;
-    color: #eee;
-}
+    color: var(--text);
+  }
 
-.post-meta {
+  .post-meta {
     display: flex;
     gap: 0.4rem;
     margin: 0;
     font-size: 0.9rem;
     color: var(--text-muted);
-}
+  }
 
-.post-image {
+  .post-image {
     display: block;
     width: 100%;
     max-height: 640px;
@@ -102,5 +128,5 @@ const time = readingTime(post.body);
     object-fit: cover;
     margin-bottom: 2rem;
     border-radius: var(--radius-m);
-}
+  }
 </style>

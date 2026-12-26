@@ -1,0 +1,186 @@
+---
+import { List, X } from "@lucide/astro";
+
+interface Props {
+  items: {
+    depth: number;
+    slug: string;
+    text: string;
+  }[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <>
+    {/* desktop TOC */}
+    <aside class="toc" id="toc">
+      <p class="toc-title">On this page</p>
+      <ol>
+        {items.map((h) => (
+          <li class={`d${h.depth}`}>
+            <a class="toc-link" href={`#${h.slug}`}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </aside>
+
+    <div class="toc-backdrop"></div>
+
+    {/* Mobile TOC */}
+    <button class="toc-fab" type="button" aria-expanded="false" aria-controls="toc">
+      <span class="icon-open">
+        <List size={22} />
+      </span>
+      <span class="icon-close">
+        <X size={22} />
+      </span>
+    </button>
+  </>
+)}
+
+<style>
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.25rem 0 0.25rem 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+  }
+
+  .toc-link:hover {
+    color: var(--text);
+  }
+
+  .toc-link.active {
+    color: var(--text-strong);
+    border-left-color: var(--link);
+  }
+
+  .d3 {
+    padding-left: 1rem;
+  }
+
+  /* desktop TOC */
+
+  .toc {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+  }
+
+  .toc-fab,
+  .toc-backdrop {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .toc-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 0.2s ease,
+        visibility 0s linear 0.2s;
+    }
+
+    .toc {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      margin: auto;
+      width: min(90vw, 420px);
+      height: fit-content;
+      max-height: 70vh;
+      padding: 1.25rem;
+      overscroll-behavior: contain;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-l);
+      visibility: hidden;
+      opacity: 0;
+      transform: scale(0.96);
+      transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        visibility 0s linear 0.2s;
+      overflow-y: auto;
+    }
+
+    .toc.open,
+    .toc-backdrop.open {
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    .toc.open {
+      transform: none;
+    }
+
+    .toc-link {
+      padding-block: 0.5rem;
+    }
+
+    .toc-fab {
+      position: fixed;
+      right: 1rem;
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      z-index: 80;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      color: var(--text-strong);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 50%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+
+    .icon-close {
+      display: none;
+    }
+
+    .toc-fab[aria-expanded="true"] .icon-open {
+      display: none;
+    }
+
+    .toc-fab[aria-expanded="true"] .icon-close {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import { initToc } from "../lib/toc";
+
+  initToc();
+</script>
