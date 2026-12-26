@@ -15,6 +15,7 @@
 
     /* surfaces and borders */
     --surface: rgba(255, 255, 255, 0.04);
+    --surface-dark: rgba(0, 0, 0, 0.4);
     --border-strong: rgba(255, 255, 255, 0.4);
     --glow: rgba(255, 255, 255, 0.5);
 
