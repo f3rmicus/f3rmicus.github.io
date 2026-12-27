@@ -3,44 +3,51 @@ import { ChevronLeft, ChevronRight } from "@lucide/astro";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
-    prev?: CollectionEntry<"blog">;
-    next?: CollectionEntry<"blog">;
+  prev?: CollectionEntry<"blog">;
+  next?: CollectionEntry<"blog">;
 }
 
 const { prev, next } = Astro.props;
 ---
 
 <nav class="post-nav">
+  <!-- previous post -->
+  <a
+    class:list={["pn", "pn-l", { disabled: !prev }]}
+    href={prev ? `/blog/${prev.id}` : undefined}
+    rel="next"
+    aria-disabled={!prev}
+  >
+    <ChevronLeft size={24} />
+    <div class="pn-t">
+      <strong>PREV</strong>
+      <span>{prev?.data.title ?? "Nothing older"}</span>
+    </div>
+  </a>
 
-    <!-- previous post -->
-    <a class:list={["pn", "pn-l", { disabled: !prev }]} href={prev ? `/blog/${prev.id}` : undefined}
-        rel="next" aria-disabled={!prev}>
-        <ChevronLeft size={24} />
-        <div class="pn-t">
-            <strong>PREV</strong>
-            <span>{prev?.data.title ?? "Nothing older"}</span>
-        </div>
-    </a>
-
-    <!-- next post -->
-    <a class:list={["pn", "pn-r", { disabled: !next }]} href={next ? `/blog/${next.id}` : undefined}
-        rel="prev" aria-disabled={!next}>
-        <div class="pn-t">
-            <strong>NEXT</strong>
-            <span>{next?.data.title ?? "Nothing newer"}</span>
-        </div>
-        <ChevronRight size={24} />
-    </a>
+  <!-- next post -->
+  <a
+    class:list={["pn", "pn-r", { disabled: !next }]}
+    href={next ? `/blog/${next.id}` : undefined}
+    rel="prev"
+    aria-disabled={!next}
+  >
+    <div class="pn-t">
+      <strong>NEXT</strong>
+      <span>{next?.data.title ?? "Nothing newer"}</span>
+    </div>
+    <ChevronRight size={24} />
+  </a>
 </nav>
 
 <style>
-.post-nav {
+  .post-nav {
     display: flex;
     gap: 1rem;
     margin-top: 2rem;
-}
+  }
 
-.pn {
+  .pn {
     display: flex;
     align-items: center;
     flex: 1;
@@ -52,39 +59,40 @@ const { prev, next } = Astro.props;
     background-color: var(--surface-dark);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-s);
-}
+  }
 
-a.pn:hover:not(.disabled), a.pn:focus-visible {
+  a.pn:hover:not(.disabled),
+  a.pn:focus-visible {
     border-color: var(--text-strong);
-}
+  }
 
-.pn-r {
+  .pn-r {
     justify-content: flex-end;
     text-align: right;
-}
+  }
 
-.pn-t {
+  .pn-t {
     display: flex;
     flex-direction: column;
     min-width: 0;
-}
+  }
 
-.pn-t span {
+  .pn-t span {
     color: var(--text-soft);
-}
+  }
 
-.pn :global(svg) {
+  .pn :global(svg) {
     flex-shrink: 0;
-}
+  }
 
-.disabled {
+  .disabled {
     opacity: 0.3;
     pointer-events: none;
-}
+  }
 
-@media (max-width: 768px) {
+  @media (max-width: 768px) {
     .post-nav {
-        flex-direction: column;
+      flex-direction: column;
     }
-}
+  }
 </style>

@@ -5,94 +5,99 @@ import { SITE } from "../site";
 const siteTitle = SITE.title;
 
 const links = [
-    { href: "/", label: "About" },
-    { href: "/blog", label: "Blog" },
-    { href: "/notes", label: "Notes" },
+  { href: "/", label: "About" },
+  { href: "/blog", label: "Blog" },
+  { href: "/notes", label: "Notes" },
 ];
 ---
 
 <header class="nav">
-    <a href="/" class="title">{siteTitle}</a>
+  <a href="/" class="title">
+    {siteTitle}
+  </a>
 
-    <!-- toggle hamburger button -->
-    <input type="checkbox" id="nav-toggle">
-    <label for="nav-toggle" class="hamburger">
-        <Menu size={26} />
-    </label>
+  <!-- toggle hamburger button -->
+  <input type="checkbox" id="nav-toggle" />
+  <label for="nav-toggle" class="hamburger">
+    <Menu size={26} />
+  </label>
 
-    <nav class="menu">
-        <!-- Navigation label and close btn -->
-        <div class="menu-header">
-            <span class="menu-title">Navigation</span>
-            <label for="nav-toggle">
-                <X size={22} />
-            </label>
-        </div>
+  <nav class="menu">
+    <!-- Navigation label and close btn -->
+    <div class="menu-header">
+      <span class="menu-title">Navigation</span>
+      <label for="nav-toggle">
+        <X size={22} />
+      </label>
+    </div>
 
-        <!-- nav links -->
-        <ul>
-            {links.map(({href, label}) => (
-                <li>
-                    <a href={href} class="link">
-                        {label}
-                    </a>
-                </li>
-            ))}
-        </ul>
+    <!-- nav links -->
+    <ul>
+      {links.map(({ href, label }) => (
+        <li>
+          <a href={href} class="link">
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
 
-        <a href="/" class="menu-footer">{siteTitle}</a>
-    </nav>
+    <a href="/" class="menu-footer">
+      {siteTitle}
+    </a>
+  </nav>
 </header>
 
 <style>
-.nav {
+  .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding-block: 1.5rem;
-}
+  }
 
-.title {
+  .title {
     font-size: 1.35rem;
     font-weight: 700;
     color: inherit;
     text-decoration: none;
-}
+  }
 
-/* .toggle */
-#nav-toggle {
+  /* .toggle */
+  #nav-toggle {
     position: absolute;
     opacity: 0;
     pointer-events: none;
-}
+  }
 
-#nav-toggle:focus-visible ~ .hamburger {
+  #nav-toggle:focus-visible ~ .hamburger {
     outline: 2px solid currentColor;
     outline-offset: 4px;
-}
+  }
 
-.hamburger, .menu-header {
+  .hamburger,
+  .menu-header {
     display: none;
-}
+  }
 
-/* desktop */
-.menu ul {
+  /* desktop */
+  .menu ul {
     display: flex;
     list-style: none;
     gap: 1.5rem;
     margin: 0;
     padding: 0;
-}
+  }
 
-.link {
+  .link {
     position: relative;
     color: inherit;
     text-decoration: none;
     padding-block: 0.25rem;
     font-weight: 500;
-}
+  }
 
-.link::after {
+  .link::after {
     content: "";
     position: absolute;
     left: 0;
@@ -103,86 +108,89 @@ const links = [
     transform: scaleX(0);
     transform-origin: right;
     transition: transform 0.25s ease;
-}
+  }
 
-.link:hover::after, .link:focus-visible::after {
+  .link:hover::after,
+  .link:focus-visible::after {
     transform: scaleX(1);
     transform-origin: left;
-}
+  }
 
-.menu-footer {
+  .menu-footer {
     display: none;
-}
+  }
 
-/* mobile */
+  /* mobile */
 
-@media (max-width: 768px) {
+  @media (max-width: 768px) {
     .hamburger {
-        display: block;
-        cursor: pointer;
+      display: block;
+      cursor: pointer;
     }
 
     .menu {
-        position: fixed;
-        inset: 0;
-        z-index: 100;
-        display: flex;
-        flex-direction: column;
-        overflow-y: auto;
-        background: var(--bg-menu);
-        transform: translateX(100%);
-        visibility: hidden;
-        transition: transform 0.3s ease, visibility 0s linear 0.3s;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: var(--bg-menu);
+      transform: translateX(100%);
+      visibility: hidden;
+      transition:
+        transform 0.3s ease,
+        visibility 0s linear 0.3s;
     }
 
     #nav-toggle:checked ~ .menu {
-        transform: translateX(0);
-        visibility: visible;
-        transition-delay: 0s;
+      transform: translateX(0);
+      visibility: visible;
+      transition-delay: 0s;
     }
 
     .menu-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1.25rem 1rem;
-        border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1rem;
+      border-bottom: 1px solid var(--border);
     }
 
     .menu-title {
-        font-size: 1.5rem;
-        font-weight: 700;
+      font-size: 1.5rem;
+      font-weight: 700;
     }
 
     .menu ul {
-        flex-direction: column;
-        gap: 0;
+      flex-direction: column;
+      gap: 0;
     }
     .menu li {
-        border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
 
     .link {
-        display: block;
-        padding: 1rem;
+      display: block;
+      padding: 1rem;
     }
 
     .link::after {
-        display: none;
+      display: none;
     }
 
     .menu-footer {
-        display: block;
-        margin-top: auto;
-        padding: 1.5rem;
-        text-align: center;
-        font-weight: 700;
-        color: inherit;
-        text-decoration: none;
+      display: block;
+      margin-top: auto;
+      padding: 1.5rem;
+      text-align: center;
+      font-weight: 700;
+      color: inherit;
+      text-decoration: none;
     }
 
     :global(body:has(#nav-toggle:checked)) {
-        overflow: hidden;
+      overflow: hidden;
     }
-}
+  }
 </style>

@@ -10,8 +10,8 @@ import { Font } from "astro:assets";
 import { SITE } from "../site";
 
 interface Props {
-	title?: string;
-	description?: string;
+  title?: string;
+  description?: string;
 }
 
 const { title, description = SITE.description } = Astro.props;
@@ -20,25 +20,25 @@ const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>{pageTitle}</title>
-		<meta name="description" content={description} />
-		<link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
 
-		<Font cssVariable="--font-geist" preload />
-		<Font cssVariable="--font-geist-mono" />
-	</head>
-	<body>
-		<div class="container">
-			<Nav />
-			<main>
-				<slot />
-			</main>
-			<Footer />
-		</div>
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-geist-mono" />
+  </head>
+  <body>
+    <div class="container">
+      <Nav />
+      <main>
+        <slot />
+      </main>
+      <Footer />
+    </div>
 
-		<Snow />
-	</body>
+    <Snow />
+  </body>
 </html>
