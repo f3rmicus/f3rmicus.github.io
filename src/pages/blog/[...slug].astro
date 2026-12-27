@@ -5,6 +5,7 @@ import { Image } from "astro:assets";
 import { readingTime } from "../../lib/reading-time";
 import PostNav from "../../components/PostNav.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
+import Lightbox from "../../components/Lightbox.astro";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
@@ -77,6 +78,7 @@ const hasToc = tocItems.length > 1;
   </div>
 
   <PostNav prev={prev} next={next} />
+  <Lightbox />
 </Base>
 
 <style>
