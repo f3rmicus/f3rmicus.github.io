@@ -1,5 +1,7 @@
 /* rendered markdown css */
 
+/* .prose { outline: 2px solid red; } */
+
 .prose {
     line-height: 1.7;
 }
@@ -88,6 +90,7 @@
 .prose img {
     height: auto;
     border-radius: var(--radius-s);
+    margin: auto
 }
 
 /* rules */

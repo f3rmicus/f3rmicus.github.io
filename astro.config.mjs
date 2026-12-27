@@ -1,8 +1,10 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-import { satteri } from '@astrojs/markdown-satteri';
 
 import { externalLinks } from './src/lib/external-links';
+
+import { satteri } from '@astrojs/markdown-satteri';
+import expressiveCode from 'satteri-expressive-code';
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,8 +34,20 @@ export default defineConfig({
 
     // satteri and markdown settings
     markdown: {
+        syntaxHighlight: false,
         processor: satteri({
             mdastPlugins: [externalLinks],
-        })
-    }
+            hastPlugins: [
+                expressiveCode({
+                    themes: ["vitesse-dark"],
+                    styleOverrides: {
+                        borderRadius: "0",
+                        borderColor: "rgba(255, 255, 255, 0.15)",
+                        codeFontSize: "0.86rem",
+                        codeFontFamily: "var(--font-geist-mono), monospace",
+                    },
+                }),
+            ],
+        }),
+    },
 });
