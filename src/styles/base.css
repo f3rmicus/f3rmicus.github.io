@@ -16,6 +16,7 @@
 
     /* surfaces and borders */
     --surface: rgba(255, 255, 255, 0.04);
+    --surface-strong: rgba(255, 255, 255, 0.08);
     --surface-dark: rgba(0, 0, 0, 0.4);
     --border-strong: rgba(255, 255, 255, 0.4);
     --glow: rgba(255, 255, 255, 0.5);
@@ -54,10 +55,10 @@ body::before {
     z-index: -1;
     pointer-events: none;
 
-    background: 
+    background:
         linear-gradient(rgba(0, 0, 0, var(--bg-overlay)),
-        rgba(0, 0, 0, var(--bg-overlay))),
-        url("../assets/ditherbliss.webp") center / cover no-repeat;   
+            rgba(0, 0, 0, var(--bg-overlay))),
+        url("../assets/ditherbliss.webp") center / cover no-repeat;
 }
 
 .container {
