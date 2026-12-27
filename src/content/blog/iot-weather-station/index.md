@@ -7,32 +7,47 @@ image: "./assets/esp32-iot.webp"
 
 ## Introduction
 
-For this project I'm buildinf an IoT weather station with an ESP32 microcontroller and an BME280 sensor. The idea came from seeing all the interesting hardware and IoT projects folks on instagram were making. Naturally, curiosity got the better of me, and I decided to take the plunge!
+For this project, I'll be building an IoT weather station using an ESP32 microcontroller and BME280 sensor for reading temperature, pressure and humidity and Azure for data storage, processing and visualization.
 
-Of course, this being my first IoT project it didn't come without all the challenges. Especially with trying to digest all the new concepts like I2C and MQTT. Working through all of it taught me a lot about hardware and deepened my curiosity, so while this might be my first IoT project, it certaintly won't be my last. 
+In the first part, I'll use Arduino IDE to write the firmware which I'll run on the ESP32 microcontroller, and for the second part, I'll use Azure IoT Hub to recieve telemetry from the ESP32 which I'll process with Azure Functions, storage using Cosmos DB and host an interactive dashboard on Azure Static Web Apps.
 
-Now without further ado, the write-up. And as always, feel free to follow along if you'd like! :)
-
-## Schema & Hardware Description
+## Schema
 
 ![](./assets/weather_bb.png)
 
+For this project to work we require a microcontroller. You can think of this as a tiny single-chip computer designed to manage specific tasks without requiring an operating system. We'll be using the ESP32 DevKit v1 for this. To capture temperature, humidity and air pressure data, we'll be using the BME280 sensor which we'll recieve readings from over I$^2$C, and display them on an SSD1306 0.96" monochrome OLED display. *All components are mounted onto a breadboard and connected with M2M jumper wires.*
 
-I've used the ESP32 DevKit v1 microcontroller. For those who don't know, it comes with built-in WiFi (and bluetooth support), and was surprisingly the cheapest option between Arduino UNO and Raspberry Pi Pico (would highly recommend starting with an ESP32!). Additionally, the BME280 sensor was used to read temperature, humidity and pressure data that's sent to the ESP32 over I$^2$C, which are then displayed on an SSD1306 0.96" monochrome OLED display. All the components are mounted onto a breadboard.
-
-:::info[I$^2$C Protocol]
-I$^2$C (Inter-Integrated Circuit) is a synchronous serial communication protocol which uses the Serial Data Line (SDA) and Serial Clock Line (SCL) to connect controller devices such as microcontrollers and processors with target devices such as peripheral devices [^1]. In this project the SDA and SCL utilizes the GPIO 21 and 22 pins on the ESP32, respectively. I$^2$C is half-duplex communication, which means there's only one single controller/target device which is sending data on the bus at a time.
+:::tip
+ESP32 microcontrollers support wifi out-of-the-box. This becomes hand later when we send telemetry over MQTT to Azure IoT hub.
 :::
 
-## Boilerplate Code
+## Setting up the environment
 
-[PlatformIO](https://platformio.org/) on VSCode was used as the dev environment, but [Arduino IDE](https://www.arduino.cc/en/software/) also works since I'll be using the Arduino Framework, which if you're familiar with would look something like this:
+Before we write code, we'll set up the development environment. We'll do this by first installing the board manager by navigating to **Board Manager** on the left-hand panel and searching for **esp32 by Espressif Systems**:
 
-```cpp title="src/main.cpp"
+![](./assets/arduino/ard1.png)
+
+Next we'll navigate to **Tools > Board > esp32** to select the board we're using. Since I've using the ESP32 DevKit v1, I've selected `ESP32 Dev Module`.
+
+![](./assets/arduino/ard2.png)
+
+As we progress, we'll be installing the required dependencies, so don't worry about them.
+
+## Printing BME280 Sensor Readings to the Serial Monitor
+
+Now that we've set up the dev environment we need to compile, flash and run the firmware on the ESP32. We'll start by reading the BME280 sensor data and printing it to the serial monitor.
+
+In the editor panel you'll find some boilerplate code. `setup()` is where we configure and initialize peripherals and services. Code in this block runs once. `loop()` is the main application logic which will run continuously (hence the name loop). 
+
+We'll start by setting the baud rate to `115200`, this determines the speed of serial communication between the ESP32 and the serial monitor. We'll also initialize I2C by cofiguring ESP32's GPIO 21 and 22 pins as SDA and SCL, respectively. This is where synchornized data will be send over to the ESP32.
+
+```cpp
 #include <Arduino.h>
+#include <Wire.h>
 
 void setup() {
-  // put your setup code here, to run once:
+  Serial.begin(115200);
+  Wire.begin(21, 22);
 }
 
 void loop() {
@@ -40,101 +55,103 @@ void loop() {
 }
 ```
 
-This is the boilerplate code. `setup()` executes whatever code is in it once, this is where you configure and initialize peripherals and services, etc. `loop()` loops through the main code which contains the application login.
+:::info[I2C protocol]{collapsible}
 
-Before we can write any sensor code we need to initialize I2C, this can be done with `Wire.begin(21, 22)` in `setup()` with the `#include <Wire.h>` preprocessor directive. This configures the ESP32's GPIO 21 and 22 pins as SDA and SDL, respectively. Now we can use these pins to communicate directly with the BME280 and OLED display over I2C.
+The I2C protocol is a synchornous serial communication protocol which uses the Serial Data Line (SDL) and the Serial Clock Line (SCL) to connect controller devices such as microcontrollers and processors to target devices such as peripheral devices. It uses half-duplex communication, which means there's only one single controller/target sending data on the bus at a time.
 
-:::warning[Check your devboard's datasheet!]
-GPIO 21 (SDA) and GPIO 22 (SCL) are the defaults on most ESP32 devboards, but be sure to verify your ESP32 variant and check it's datasheet! Variants like the ESP32-S3 uses GPIO 8 for SDA and GPIO 9 for SCL.
-
-We'll also be printing debug info into the **Serial Monitor**. Lucky for us, the arduino framework provides a communication interface called `Serial` to send and receive data **one bit at a time** between the ESP32 and your computer. To use `Serial` we first need to configure its, we can do this in `setup()` with:
 :::
 
+To initialize and read BME280 sensor data, we need to install the **Adafruit Unified Sensor Library** and the **Adafruit BME280 Library**. You can do this by navigating to the **Library Manager** and searching **Adafruit BME280 Library by Adafruit**. This should install 2 additional libraries as dependencies:
 
-```cpp
-Serial.begin(115200);
-```
+![](./assets/arduino/ard3.png)
 
-`115200` is the **baud rate** which determines the speed of serial communication. Now we can initialize the BME280 sensor!
+Next, we'll call the `begin()` method and pass the I2C addess into it. Our `setup` now becomes:
 
-## Reading BME280 Sensor Data
-
-To use the BME280 sensor we first need to initialize it in `setup()`. To do this we first need to install the [Adafruit Unified Sensor Library](https://docs.arduino.cc/libraries/adafruit-unified-sensor/) and the [Adafruit BME280 Library](https://docs.arduino.cc/libraries/adafruit-bme280-library/).
-
-To do this on PlatformIO, open the **Platformio Quick Access panel** and click on **Open** under the **PIO Home** collapsible. This will open PlatformIO's home interface. Next we navigate to **Libraries** and search `adafruit unified sensor`, which should show both the libraries we need.
-
-![](./assets/pio-ss1.png)
-
-You can install a library by clicking on it, then the **Install** button, and selecting the project you wish to install it for:
-
-![](./assets/pio-ss2.png)
-
-Once we've installed the libraries we need to include them into or code:
-
-```cpp
+```cpp ins={3, 4, 6, 12-17}
+#include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_Sensor.h>
 #include <Adafruit_BME280.h>
-```
 
-Now we can initialize our sensor. To do this we need to create a `Adafruit_BME280` object and call the `begin()` method and passing the I$^2$C address into it:
+Adafruit_BME280 bme;
 
-```cpp {title="src/main.cpp"}
 void setup() {
-  // put your setup code here, to run once:
-  Serial.begin(115200); // configure Serial
-  Wire.begin(21, 22); // initialize I2C
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+
+  // initialize BME280
   if (!bme.begin(0x76)) {
-    Serial.println("Failed to intialize BME280.");
-    while (1);
+    Serial.println("Failed to initialize BME280.");
+    while(1);
   }
   Serial.println("BME280 initialized.");
 }
 ```
 
-Here, `0x76` is the sensor's address our ESP32 communicates over I$^2$C with. Now that we've initialized our sensor, we can read data from it, the BME280 can read:
+Now we can read sensor data. This is done inside `loop()` since we'll want to continuous read data from the sensor as long as the ESP32 is powered on. `loop` now becomes:
 
-1. Temperature ($\degree\text{C}$) with `readTemperature()`
-2. Humidity (%) with `readHumidity()`
-3. Pressure (Pa) with `readPressure()`
-
-We put this in `loop()` because we'll be continuously reading these metrics during the weather station's lifetime. We will also need to read data from the sensor in specific intervals, for this project I've chosen 30 seconds. There are two ways to approach this, the first is to put a `delay(30000);` at the end of the reading program, and the other is to use `millis()`. Because `delay()` is a blocking call, I've taken the `millis()` approach:
-
-:::note[Blocking and Non-Blocking]
-`delay()` performs a blocking operation, this temporarily blocks a thread (a.k.a puts it to sleep) till it receives an I/O event. This interferes with other concurrent tasks, like if we want to send telemetry over the internet of our station's health independent of other processes. `millis()` solves this because it's non-blocking. A non-blocking operation keeps other threads running even if the thread awaits an I/O operation.
-:::
-
-```cpp {title="src/main.cpp"}
-unsigned long prev_time = 0;
-const unsigned long interval = 30000UL;
+```cpp
 void loop() {
-  // put your main code here, to run repeatedly:
-  unsigned long cur_time = millis();
+  float temp = bme.readTemperature();
+  float humidity = bme.readHumidity();
+  float pressure = bme.readPressure() / 100.0F;
 
-  if (cur_time - prev_time >= INTERVAL) {
-    prev_time = cur_time; // make current read the "last" read
-    
-    // debug
+  Serial.printf(
+    "Temperature: %.1f °C | Humidity: %.1f % | Pressure: %.1f hPa\n",
+    temp, humidity, pressure
+  );
+
+  delay(30000);
+}
+```
+
+`delay(30000)` pauses program execution for 30 seconds (30,000 milliseconds). This however is **blocking**, meaning other independent processes will not be able to execute. We can making this non-blocking by using `millis()`.
+
+```cpp
+#include <Arduino.h>
+#include <Wire.h>
+#include <Adafruit_Sensor.h>
+#include <Adafruit_BME280.h>
+
+unsigned long prev_time = 0; // time last read
+const unsigned long interval = 30000UL;
+
+Adafruit_BME280 bme;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+
+  // initialize BME280
+  if (!bme.begin(0x76)) {
+    Serial.println("Failed to initialize BME280.");
+    while(1);
+  }
+  Serial.println("BME280 initialized.");
+
+  prev_time = millis() - interval; // read immediately
+}
+
+void loop() {
+
+  unsigned long cur_time = millis(); // get uptime
+
+  if (cur_time - prev_time > interval) {
+    prev_time = cur_time;
+
+    float temp = bme.readTemperature();
+    float humidity = bme.readHumidity();
+    float pressure = bme.readPressure() / 100.0F;
+
     Serial.printf("Temperature: %.1f °C | Humidity: %.1f % | Pressure: %.1f hPa\n", temp, humidity, pressure);
   }
 }
 ```
 
-Since we want the first reading as soon as the BME280 initializes, we can put `prev_time = millis() - interval` in `setup()`. Our `setup()` now becomes:
+We can now compile and flash our firmware into the ESP32. This is done by connecting our computer to the ESP32's USB port via a data USB then clicking the **Verify** button in the top left, then the **Upload** button besides it.
 
-```cpp {title="src/main.cpp", hl_lines=10}
-void setup() {
-  // put your setup code here, to run once:
-  Serial.begin(115200); // configure Serial
-  Wire.begin(21, 22); // initialize I2C
-  if (!bme.begin(0x76)) {
-    Serial.println("Failed to intialize BME280.");
-    while (1);
-  }
-  Serial.println("BME280 initialized.");
-  prev_time = millis() - interval;
-}
-```
+![](./assets/arduino/ard4.png)
+
 
 ## Displaying BME280 readings on OLED display
 
