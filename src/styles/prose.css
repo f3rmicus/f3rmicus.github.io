@@ -23,7 +23,9 @@
     margin-top: 0.6em;
 }
 
-/* TODO: callout */
+.prose [data-callout] > :not(summary, [data-callout-title]) + * {
+    margin-top: 0.75em;
+}
 
 /* headers */
 
@@ -101,7 +103,31 @@
     margin-block: 2.5rem;
 }
 
-/* TODO: tables, katex and lightbox */
+/* table */
+.prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin-inline: auto;
+}
+
+.prose :is(th, td) {
+    padding: 0.5rem 0.85rem;
+    text-align: left;
+    border: 1px solid var(--border);
+}
+
+.prose th {
+    font-weight: 600;
+    background: var(--surface);
+}
+
+.prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+}
 
 /* link */
 
