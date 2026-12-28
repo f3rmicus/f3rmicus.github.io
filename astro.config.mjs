@@ -7,6 +7,8 @@ import { calloutDirective } from './src/lib/callout';
 import { satteri } from '@astrojs/markdown-satteri';
 import expressiveCode from 'satteri-expressive-code';
 import { satteriKatex } from 'satteri-katex';
+import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
+import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections';
 
 // https://astro.build/config
 export default defineConfig({
@@ -43,6 +45,13 @@ export default defineConfig({
       hastPlugins: [
         expressiveCode({
           themes: ["vitesse-dark"],
+          plugins: [pluginLineNumbers(), pluginCollapsibleSections()],
+          defaultProps: {
+            showLineNumbers: true,
+            overridesByLang: {
+              "bash,sh,shell,zsh,text": { showLineNumbers: false },
+            },
+          },
           styleOverrides: {
             borderRadius: "0",
             borderColor: "rgba(255, 255, 255, 0.15)",
