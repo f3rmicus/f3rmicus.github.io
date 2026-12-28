@@ -1,0 +1,102 @@
+---
+import Folder from "@lucide/astro/icons/folder";
+import FileText from "@lucide/astro/icons/file-text";
+import type { Note } from "../../lib/notes";
+
+interface Props {
+  folders: { entry: Note; count: number }[];
+  notes: Note[];
+}
+
+const { folders, notes } = Astro.props;
+---
+{folders.length + notes.length === 0 ? (
+  <p class="empty">Nothing here yet.</p>
+) : (
+  <ul class="rows">
+    {folders.map(({ entry, count }) => (
+      <li>
+        <a class="row" href={`/notes/${entry.id}`}>
+          <Folder size={20} />
+          <span class="name">
+            <span class="label">{entry.data.title}</span>
+            {entry.data.description && <span class="sub">{entry.data.description}</span>}
+          </span>
+          <span class="count">{count}</span>
+        </a>
+      </li>
+    ))}
+
+    {notes.map((n) => (
+      <li>
+        <a class="row" href={`/notes/${n.id}`}>
+          <FileText size={20} />
+          <span class="name">
+            <span class="label">{n.data.title}</span>
+            {n.data.description && <span class="sub">{n.data.description}</span>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    background: var(--surface);
+    border-radius: var(--radius-l);
+    transition: box-shadow 0.25s ease;
+  }
+
+  .row:hover,
+  .row:focus-visible {
+    box-shadow: inset 0 0 8px 1px var(--glow);
+  }
+
+  .row :global(svg) {
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .name {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .label {
+    font-weight: 500;
+  }
+
+  .sub {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+  }
+
+  .count {
+    padding: 0.1rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: var(--surface-strong);
+    border-radius: 999px;
+  }
+
+  .empty {
+    color: var(--text-muted);
+  }
+</style>

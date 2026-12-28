@@ -1,0 +1,66 @@
+---
+import Base from "../../layouts/Base.astro";
+import Crumbs from "../../components/notes/Crumbs.astro";
+import PageHeader from "../../components/notes/PageHeader.astro";
+import NoteRows from "../../components/notes/NoteRows.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import Lightbox from "../../components/Lightbox.astro";
+import { render } from "astro:content";
+import { getNotes, childrenOf, crumbsFor, isFolder } from "../../lib/notes";
+
+export async function getStaticPaths() {
+  const { all, byId } = await getNotes();
+
+  return all.map((entry) => ({
+    params: { path: entry.id },
+    props: {
+      entry,
+      crumbs: crumbsFor(byId, entry.id),
+      kids: isFolder(entry) ? childrenOf(all, entry.id) : undefined,
+    },
+  }));
+}
+
+const { entry, crumbs, kids } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasToc = !kids && tocItems.length > 1;
+---
+
+<Base title={entry.data.title} description={entry.data.description}>
+  <Crumbs items={crumbs} current={entry.data.title} />
+
+  <div class:list={["layout", { "has-toc": hasToc }]}>
+    <article>
+      <PageHeader
+        title={entry.data.title}
+        description={entry.data.description}
+        date={entry.data.date}
+      />
+
+      <div class="prose"><Content /></div>
+
+      {kids && <NoteRows folders={kids.folders} notes={kids.notes} />}
+    </article>
+
+    {hasToc && <TableOfContents items={tocItems} />}
+  </div>
+
+  {!kids && <Lightbox />}
+</Base>
+
+<style>
+  .layout.has-toc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .layout.has-toc {
+      display: block;
+    }
+  }
+</style>

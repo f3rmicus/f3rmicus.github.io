@@ -152,93 +152,32 @@ We can now compile and flash our firmware into the ESP32. This is done by connec
 
 ![](./assets/arduino/ard4.png)
 
+As the ESP32 microcontroller runs it prints the readings to the Serial Monitor in Arduino IDE like so:
 
-## Displaying BME280 readings on OLED display
+![](./assets/arduino/ard5.png)
 
-```cpp
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
-```
+:::tip
 
-```cpp {title="src/main.cpp"}
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
+You're serial monitor might print garbled symbols, if this happens it's because you haven't changed the baud rate to 115200. Or Arduino might not ever detect your ESP32, if this happens it's because it doesn't know which port to check for, do this by navigating to **Tools > Port** and choose the port your ESP32 is connected to:
 
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire,  -1);
-```
+![](./assets/arduino/ard6.png)
 
-```cpp {title="src/main.cpp"}
-if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-  Serial.println("Failed to initialize SSD1306.");
-  while(1) delay(10);
-}
-Serial.println("SSD1306 initialized.");
+:::
 
-// SSD1306 configs
-display.setTextColor(1);
-display.setTextWrap(false);
-display.cp437(true);
-display.clearDisplay();
-```
 
-```cpp {title="src/main.cpp"}
-void drawScreen(float temp, float humidity, float pressure) {
-    display.clearDisplay();
+## Displaying BME280 readings on OLED display (Optional)
 
-    // temerature reading
-    display.setCursor(3, 4);
-    display.print("Temperature:");
+Now we can display your readings to a display. We'll be using the SSD103 0.96 inch monochrome display for this. There are 2 libraries we need to install, **Adafruit GFX Library by Adafruit** and **Adafruit SSD1306 by Adafruit**:
 
-    display.setCursor(3, 14);
-    display.print(temp, 1);
-    display.write(248);
-    display.print("C");
+![](./assets/arduino/ard7.png)
 
-    // humidity reading
-    display.setCursor(3, 24);
-    display.print("Humidity:");
-
-    display.setCursor(3, 33);
-    display.print(humidity, 1);
-    display.print(" %");
-
-    // pressure_reading
-    display.setCursor(4, 44);
-    display.print("Pressure:");
-
-    display.setCursor(3, 53);
-    display.print(pressure, 1);
-    display.print(" hPa");
-    
-    // flipper zero dolphin to fill space
-    display.drawBitmap(69, 1, dolphin_bits, 59, 63, 1);
-    display.display();
-}
-```
-
-```cpp {title="src/main.cpp", hl_lines=15}
-void loop() {
-  // put your main code here, to run repeatedly:
-  unsigned long cur_time = millis();
-
-  if (cur_time - prev_time >= interval) {
-    prev_time = cur_time;
-
-    float temp = bme.readTemperature();
-    float humidity = bme.readHumidity();
-    float pressure = bme.readPressure() / 100.0F;
-
-    // debug
-    Serial.printf("Temperature: %.1f °C | Humidity: %.1f % | Pressure: %.1f hPa\n", temp, humidity, pressure);
-
-    drawScreen(temp, humidity, pressure);
-  }
-}
-```
+## Connecting to WiFi
 
 ## Connecting to WiFi
 
 ## Timestamps with NTP
+
+## Primer to MQTT
 
 ## Azure IoT Hub
 

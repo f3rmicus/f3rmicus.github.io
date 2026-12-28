@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/notes/PageHeader.astro";
+import NoteRows from "../../components/notes/NoteRows.astro";
+import { getNotes, childrenOf } from "../../lib/notes";
+
+const { all } = await getNotes();
+const { folders, notes } = childrenOf(all, "");
+---
+
+<Base title="Notes">
+  <PageHeader title="Notes" />
+  <NoteRows folders={folders} notes={notes} />
+</Base>

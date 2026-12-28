@@ -1,0 +1,45 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  date?: Date;
+}
+
+const { title, description, date } = Astro.props;
+---
+<header>
+  <h1>{title}</h1>
+  {description && <p class="desc">{description}</p>}
+  {date && (
+    <p class="meta">
+      <time datetime={date.toISOString()}>
+        {date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+      </time>
+    </p>
+  )}
+</header>
+
+<style>
+  header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--text-strong);
+  }
+
+  h1 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .desc {
+    margin-bottom: 0.25rem;
+    color: var(--text);
+  }
+
+  .meta {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+interface Props {
+  items: { title: string; href: string }[];
+  current: string;
+}
+
+const { items, current } = Astro.props;
+---
+<nav class="crumbs" aria-label="Breadcrumb">
+  {items.map((c) => (
+    <>
+      <a href={c.href}>{c.title}</a>
+      <span aria-hidden="true">/</span>
+    </>
+  ))}
+  <span class="here" aria-current="page">{current}</span>
+</nav>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .crumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .crumbs > * {
+    flex-shrink: 0;
+  }
+
+  .crumbs a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover,
+  .crumbs a:focus-visible {
+    color: var(--text-strong);
+    text-decoration: underline;
+  }
+
+  .here {
+    color: var(--text);
+  }
+</style>
+
+<script>
+  // long paths start scrolled to the end, so the current page is visible
+  const crumbs = document.querySelector<HTMLElement>(".crumbs");
+  if (crumbs) crumbs.scrollLeft = crumbs.scrollWidth;
+</script>
