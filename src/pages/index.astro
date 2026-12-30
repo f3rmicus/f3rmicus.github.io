@@ -4,13 +4,17 @@ import Base from "../layouts/Base.astro";
 import PostCard from "../components/PostCard.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { projects } from "../data/projects";
+import RippleGrid from "../components/RippleGrid.astro";
 
 const latest = (await getCollection("blog", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 2);
+  .slice(0, 3);
+
+const latestProjects = projects.slice(0, 3);
 ---
 
 <Base>
+  <RippleGrid />
   <!-- about me -->
   <div class="prose">
     <h1>Who Am I?</h1>
@@ -40,76 +44,148 @@ const latest = (await getCollection("blog", ({ data }) => !data.draft))
     </p>
   </div>
 
-  <!-- blog posts -->
-  <section>
-    <h2>Latest posts</h2>
-
-    <ul class="grid grid-3">
-      {latest.map((post) => (
-        <li>
-          <PostCard post={post} stacked />
-        </li>
-      ))}
-    </ul>
-    <p class="more">
-      See{" "}
-      <a href="/blog" class="link">
-        more
-      </a>{" "}
-      of my work!
-    </p>
-  </section>
-
-  <!-- personal projects -->
-  <section>
-    <h2>Projects</h2>
-
-    <ul class="grid grid-3">
-      {projects.map((project) => (
-        <li>
-          <ProjectCard project={project} />
-        </li>
-      ))}
-    </ul>
-    <p class="more">
-      Find more of my work on{" "}
-      <a
-        href="https://github.com/f3rmicus"
-        class="link"
-        target="_blank"
-        rel="noopener noreferrer"
+  <!-- latest posts / projects -->
+  <content-tabs>
+    <div class="tabs" role="tablist" aria-label="Latest work">
+      <button
+        type="button"
+        role="tab"
+        id="tab-posts"
+        aria-controls="panel-posts"
+        aria-selected="true"
       >
-        Github
-      </a>
-      .
-    </p>
-  </section>
+        Latest Posts
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-projects"
+        aria-controls="panel-projects"
+        aria-selected="false"
+        tabindex="-1"
+      >
+        Projects
+      </button>
+    </div>
+
+    <div role="tabpanel" id="panel-posts" aria-labelledby="tab-posts">
+      <ul class="grid">
+        {latest.map((post) => (
+          <li>
+            <PostCard post={post} stacked />
+          </li>
+        ))}
+      </ul>
+      <p class="more">
+        See{" "}
+        <a href="/blog" class="link">
+          more
+        </a>{" "}
+        of my work!
+      </p>
+    </div>
+
+    <div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" hidden>
+      <ul class="grid">
+        {latestProjects.map((project) => (
+          <li>
+            <ProjectCard project={project} />
+          </li>
+        ))}
+      </ul>
+      <p class="more">
+        Find more of my work on{" "}
+        <a
+          href="https://github.com/f3rmicus"
+          class="link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Github
+        </a>
+        .
+      </p>
+    </div>
+  </content-tabs>
 </Base>
 
+<script>
+  class ContentTabs extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+      const select = (chosen: HTMLButtonElement) => {
+        for (const tab of tabs) {
+          const active = tab === chosen;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          const panel = this.querySelector<HTMLElement>(
+            `#${tab.getAttribute("aria-controls")}`,
+          );
+          if (panel) panel.hidden = !active;
+        }
+      };
+
+      tabs.forEach((tab, i) => {
+        tab.onclick = () => select(tab);
+        // left and right arrow keys switch tabs
+        tab.onkeydown = (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const step = event.key === "ArrowRight" ? 1 : -1;
+          const next = tabs[(i + step + tabs.length) % tabs.length];
+          select(next);
+          next.focus();
+        };
+      });
+    }
+  }
+
+  if (!customElements.get("content-tabs")) {
+    customElements.define("content-tabs", ContentTabs);
+  }
+</script>
+
 <style>
-  section {
+  content-tabs {
+    display: block;
     margin-top: 3rem;
   }
 
-  section h2 {
-    margin: 0 0 1rem;
-    font-size: 1.5rem;
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .tabs button {
+    padding: 0.5rem 1rem;
+    font: inherit;
+    color: var(--text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-l);
+    cursor: pointer;
+    transition: box-shadow 0.25s ease;
+  }
+
+  .tabs button:hover,
+  .tabs button:focus-visible {
+    box-shadow: inset 0 0 8px 1px var(--glow);
+  }
+
+  .tabs button[aria-selected="true"] {
+    color: inherit;
+    background: var(--surface);
   }
 
   .grid {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .grid-2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .grid-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .grid li {
@@ -121,8 +197,7 @@ const latest = (await getCollection("blog", ({ data }) => !data.draft))
   }
 
   @media (max-width: 768px) {
-    .grid-2,
-    .grid-3 {
+    .grid {
       grid-template-columns: 1fr;
     }
   }
