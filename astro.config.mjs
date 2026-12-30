@@ -14,7 +14,7 @@ import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-s
 export default defineConfig({
 
   // site config for CI/CD
-  site: "https://f3rmicus.github.io",
+  site: "https://fermicus.github.io",
 
   // google fonts
   fonts: [
