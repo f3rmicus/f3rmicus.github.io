@@ -1,0 +1,211 @@
+---
+interface Props {
+  height?: number;
+  cell?: number;
+  gap?: number;
+}
+
+const { height = 220, cell = 22, gap = 4 } = Astro.props;
+---
+
+<ripple-grid
+  data-cell={cell}
+  data-gap={gap}
+  style={`height: ${height}px`}
+  aria-hidden="true"
+>
+  <canvas></canvas>
+</ripple-grid>
+
+<style>
+  ripple-grid {
+    display: block;
+    width: 100%;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    color: var(--accent, #7c6cff);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  type Ripple = { x: number; y: number; start: number; reach: number };
+
+  const SPEED = 0.45; 
+  const BAND = 70;
+  const HOVER_RADIUS = 50;
+  const TRAIL = 400;
+
+  class RippleGrid extends HTMLElement {
+    private canvas!: HTMLCanvasElement;
+    private ctx!: CanvasRenderingContext2D;
+    private ripples: Ripple[] = [];
+    private pointer: { x: number; y: number } | null = null;
+    private heat = new Float32Array(0);
+    private fading = false;
+    private last = 0;
+    private frame = 0;
+    private width = 0;
+    private height = 0;
+    private resizer?: ResizeObserver;
+    private themer?: MutationObserver;
+
+    connectedCallback() {
+      this.canvas = this.querySelector("canvas")!;
+      this.ctx = this.canvas.getContext("2d")!;
+
+      this.resizer = new ResizeObserver(() => this.resize());
+      this.resizer.observe(this);
+
+      this.themer = new MutationObserver(() => this.request());
+      this.themer.observe(document.documentElement, { attributes: true });
+
+      this.addEventListener("click", this.onClick);
+      this.addEventListener("pointermove", this.onMove);
+      this.addEventListener("pointerleave", this.onLeave);
+      this.addEventListener("pointercancel", this.onLeave);
+    }
+
+    disconnectedCallback() {
+      this.resizer?.disconnect();
+      this.themer?.disconnect();
+      this.removeEventListener("click", this.onClick);
+      this.removeEventListener("pointermove", this.onMove);
+      this.removeEventListener("pointerleave", this.onLeave);
+      this.removeEventListener("pointercancel", this.onLeave);
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.ripples = [];
+      this.pointer = null;
+    }
+
+    private position(event: MouseEvent) {
+      const box = this.getBoundingClientRect();
+      return { x: event.clientX - box.left, y: event.clientY - box.top };
+    }
+
+    private reducedMotion() {
+      return matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    private onMove = (event: PointerEvent) => {
+      this.pointer = this.position(event);
+      this.request();
+    };
+
+    private onLeave = () => {
+      this.pointer = null;
+      this.request();
+    };
+
+    private onClick = (event: MouseEvent) => {
+      if (this.reducedMotion()) return;
+
+      const { x, y } = this.position(event);
+      const reach =
+        Math.hypot(
+          Math.max(x, this.width - x),
+          Math.max(y, this.height - y),
+        ) + BAND;
+
+      this.ripples.push({ x, y, reach, start: performance.now() });
+      this.request();
+    };
+
+    private resize() {
+      const dpr = window.devicePixelRatio || 1;
+      this.width = this.clientWidth;
+      this.height = this.clientHeight;
+      this.canvas.width = Math.round(this.width * dpr);
+      this.canvas.height = Math.round(this.height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.draw(performance.now());
+    }
+
+    private request() {
+      if (this.frame) return;
+      this.frame = requestAnimationFrame((now) => {
+        this.frame = 0;
+        this.draw(now);
+        if (this.ripples.length || this.fading) this.request();
+      });
+    }
+
+    private draw(now: number) {
+      const { ctx, width, height, pointer } = this;
+      const cell = Number(this.dataset.cell);
+      const gap = Number(this.dataset.gap);
+      const inset = gap / 2;
+
+      const inner = width - inset * 2;
+      const cols = Math.max(1, Math.round((inner + gap) / (cell + gap)));
+      const size = (inner - (cols - 1) * gap) / cols;
+      if (size <= 0) return;
+      const step = size + gap;
+      const rows = Math.max(1, Math.floor((height - inset * 2 + gap) / step));
+      const offsetY = (height - rows * step + gap) / 2;
+
+      if (this.heat.length !== cols * rows) {
+        this.heat = new Float32Array(cols * rows);
+      }
+
+      const elapsed = Math.min(Math.max(now - this.last, 0), 32);
+      const fade = this.reducedMotion() ? 1 : elapsed / TRAIL;
+      this.last = now;
+      this.fading = false;
+
+      this.ripples = this.ripples.filter(
+        (r) => (now - r.start) * SPEED < r.reach,
+      );
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = getComputedStyle(this).color;
+
+      for (let col = 0; col < cols; col++) {
+        for (let row = 0; row < rows; row++) {
+          const i = col * rows + row;
+          const cx = inset + col * step + size / 2;
+          const cy = offsetY + row * step + size / 2;
+
+          const hover = pointer
+            ? Math.max(
+                0,
+                1 - Math.hypot(cx - pointer.x, cy - pointer.y) / HOVER_RADIUS,
+              )
+            : 0;
+          this.heat[i] = Math.max(hover, this.heat[i] - fade);
+          if (this.heat[i] > hover) this.fading = true;
+
+          let wave = 0;
+          for (const r of this.ripples) {
+            const front = Math.max(0, now - r.start) * SPEED;
+            const offset = Math.abs(Math.hypot(cx - r.x, cy - r.y) - front);
+            if (offset < BAND) {
+              const shape = Math.cos((offset / BAND) * (Math.PI / 2));
+              wave += shape * (1 - front / r.reach);
+            }
+          }
+
+          const energy = Math.min(wave + this.heat[i], 1);
+          const grown = size + gap * energy;
+          ctx.globalAlpha = 0.12 + 0.8 * energy;
+          ctx.beginPath();
+          ctx.roundRect(cx - grown / 2, cy - grown / 2, grown, grown, 4);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  if (!customElements.get("ripple-grid")) {
+    customElements.define("ripple-grid", RippleGrid);
+  }
+</script>
