@@ -23,4 +23,12 @@ export const CALLOUTS = {
     icon: ["FlaskConical"],
     color: "#12a594"
   },
+  grammar: {
+    icon: ["Languages"],
+    color: "#e0a458"
+  },
+  important: {
+    icon: ["Star"],
+    color: "#f5a623"
+  },
 } as const satisfies Record<string, { icon: readonly string[]; color: string }>;

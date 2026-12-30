@@ -47,12 +47,12 @@ const { post, stacked = false } = Astro.props;
     text-decoration: none;
     background: var(--surface);
     border-radius: var(--radius-l);
-    transition: box-shadow 0.25s ease;
+    transition: background-color 0.2s ease;
   }
 
   .card:hover,
   .card:focus-visible {
-    box-shadow: inset 0 0 8px 1px var(--glow);
+    background: var(--surface-strong);
   }
 
   /* image */
@@ -76,16 +76,6 @@ const { post, stacked = false } = Astro.props;
     font-size: 1.1rem;
     font-weight: 500;
     line-height: 1.3;
-  }
-  .card-title {
-    background: linear-gradient(currentColor, currentColor) no-repeat left
-      bottom / 0 2px;
-    transition: background-size 0.3s ease;
-  }
-
-  .card:hover .card-title,
-  .card:focus-visible .card-title {
-    background-size: 100% 2px;
   }
 
   .card-desc {

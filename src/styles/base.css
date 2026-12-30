@@ -1,35 +1,33 @@
 :root {
-
     --column-width: 1200px;
     --gap: 1.25rem;
 
     /* colors */
-    --bg: #121212;
-    --bg-overlay: 0.8;
-    --bg-elevated: #101010;
-    --text: #eee;
+    --bg: #111;
+    --bg-elevated: #161616;
+    --text: #e6e6e6;
     --text-strong: #fff;
-    --text-soft: #b5b5b5;
-    --text-muted: #8a8a8a;
+    --text-soft: #aaa;
+    --text-muted: #808080;
     --link: #317efb;
     --link-hover: #7aa8fd;
+    --accent: #888; /* ripple grid */
 
     /* surfaces and borders */
-    --surface: rgba(255, 255, 255, 0.04);
-    --surface-strong: rgba(255, 255, 255, 0.08);
-    --surface-dark: rgba(0, 0, 0, 0.4);
-    --border-strong: rgba(255, 255, 255, 0.4);
-    --glow: rgba(255, 255, 255, 0.5);
+    --surface: #181818;
+    --surface-strong: #222;
+    --surface-dark: #0c0c0c;
+    --border: #2a2a2a;
+    --border-strong: #555;
+    --glow: #555;
 
     /* radius */
-    --radius-s: 8px;
-    --radius-m: 12px;
-    --radius-l: 16px;
+    --radius-s: 4px;
+    --radius-m: 6px;
+    --radius-l: 8px;
 
     /* nav */
-    --bg-menu: #0d0d0d;
-    --border: rgba(255, 255, 255, 0.15);
-    --border-strong: rgba(255, 255, 255, 0.4);
+    --bg-menu: #111;
 
     /* fonts */
     --font-sans: var(--font-geist), sans-serif;
@@ -41,24 +39,10 @@ html {
 }
 
 body {
-    isolation: isolate;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.6;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-
-    background:
-        linear-gradient(rgba(0, 0, 0, var(--bg-overlay)),
-            rgba(0, 0, 0, var(--bg-overlay))),
-        url("../assets/ditherbliss.webp") center / cover no-repeat;
 }
 
 .container {
@@ -73,17 +57,20 @@ main {
 }
 
 /* links */
-.link {
+.link,
+.prose a {
     color: var(--link);
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
-.link:hover {
+.link:hover,
+.prose a:hover {
     color: var(--link-hover);
 }
 
-.link:focus-visible {
+.link:focus-visible,
+.prose a:focus-visible {
     outline: 1px solid var(--link);
     outline-offset: 2px;
     border-radius: 2px;

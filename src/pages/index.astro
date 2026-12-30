@@ -10,6 +10,7 @@ const latest = (await getCollection("blog", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 
+// first three entries in data/projects, so keep the newest at the top there
 const latestProjects = projects.slice(0, 3);
 ---
 
@@ -166,12 +167,12 @@ const latestProjects = projects.slice(0, 3);
     border: 0;
     border-radius: var(--radius-l);
     cursor: pointer;
-    transition: box-shadow 0.25s ease;
+    transition: background-color 0.2s ease;
   }
 
   .tabs button:hover,
   .tabs button:focus-visible {
-    box-shadow: inset 0 0 8px 1px var(--glow);
+    background: var(--surface-strong);
   }
 
   .tabs button[aria-selected="true"] {
