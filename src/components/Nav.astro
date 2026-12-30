@@ -8,6 +8,7 @@ const links = [
   { href: "/", label: "About" },
   { href: "/blog", label: "Blog" },
   { href: "/notes", label: "Notes" },
+  { href: "/Arjit_Praveen_Kumar_Resume.pdf", download: "Arjit_Praveen_Kumar_Resume.pdf", label: "Resume" }
 ];
 ---
 
@@ -33,9 +34,9 @@ const links = [
 
     <!-- nav links -->
     <ul>
-      {links.map(({ href, label }) => (
+      {links.map(({ href, label, download }) => (
         <li>
-          <a href={href} class="link">
+          <a href={href} class="link" download={download}>
             {label}
           </a>
         </li>
