@@ -1,0 +1,99 @@
+---
+interface Props {
+  size?: number;
+}
+
+const { size = 40 } = Astro.props;
+---
+
+<grid-background data-size={size} style={`--size: ${size}px`} aria-hidden="true">
+  <canvas></canvas>
+</grid-background>
+
+<style>
+  grid-background {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid-line, #ffffff14) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line, #ffffff14) 1px, transparent 1px);
+    background-size: var(--size) var(--size);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+    mask-image: linear-gradient(to bottom, #000, transparent);
+    color: #fff;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  type Square = { col: number; row: number; start: number };
+
+  const EVERY = 250;
+  const LIFE = 2500;
+  const PEAK = 0.12;
+
+  class GridBackground extends HTMLElement {
+    private frame = 0;
+    private resizer?: ResizeObserver;
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas")!;
+      const ctx = canvas.getContext("2d")!;
+      const size = Number(this.dataset.size);
+      let squares: Square[] = [];
+      let last = 0;
+
+      this.resizer = new ResizeObserver(() => {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(this.clientWidth * dpr);
+        canvas.height = Math.round(this.clientHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      this.resizer.observe(this);
+
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const tick = (now: number) => {
+        if (now - last > EVERY) {
+          last = now;
+          squares.push({
+            col: Math.floor(Math.random() * Math.ceil(this.clientWidth / size)),
+            row: Math.floor(Math.random() * Math.ceil(this.clientHeight / size)),
+            start: now,
+          });
+        }
+        squares = squares.filter((s) => now - s.start < LIFE);
+
+        ctx.clearRect(0, 0, this.clientWidth, this.clientHeight);
+        ctx.fillStyle = getComputedStyle(this).color;
+        for (const s of squares) {
+          const t = Math.max(0, now - s.start) / LIFE;
+          ctx.globalAlpha = Math.sin(t * Math.PI) * PEAK;
+          ctx.fillRect(s.col * size + 1, s.row * size + 1, size - 1, size - 1);
+        }
+        this.frame = requestAnimationFrame(tick);
+      };
+      this.frame = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.frame);
+      this.resizer?.disconnect();
+    }
+  }
+
+  if (!customElements.get("grid-background")) {
+    customElements.define("grid-background", GridBackground);
+  }
+</script>

@@ -22,6 +22,7 @@ const { height = 220, cell = 22, gap = 4 } = Astro.props;
     display: block;
     width: 100%;
     margin-bottom: 2rem;
+    background: var(--bg, #111);
     overflow: hidden;
     cursor: pointer;
     touch-action: manipulation;
@@ -39,7 +40,7 @@ const { height = 220, cell = 22, gap = 4 } = Astro.props;
 <script>
   type Ripple = { x: number; y: number; start: number; reach: number };
 
-  const SPEED = 0.45; 
+  const SPEED = 0.45;
   const BAND = 70;
   const HOVER_RADIUS = 50;
   const TRAIL = 400;
