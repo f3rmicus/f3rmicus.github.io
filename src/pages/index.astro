@@ -70,23 +70,35 @@ const latestProjects = projects.slice(0, 3);
     </div>
 
     <div role="tabpanel" id="panel-posts" aria-labelledby="tab-posts">
-      <ul class="grid">
-        {latest.map((post) => (
-          <li>
-            <PostCard post={post} stacked />
-          </li>
-        ))}
-      </ul>
-      <p class="more">
-        See{" "}
-        <a href="/blog" class="link">
-          more
-        </a>{" "}
-        of my work!
-      </p>
+      {latest.length > 0 ? (
+        <>
+          <ul class="grid">
+            {latest.map((post) => (
+              <li>
+                <PostCard post={post} stacked truncate />
+              </li>
+            ))}
+          </ul>
+
+          <p class="more">
+            See{" "}
+            <a href="/blog" class="link">
+              more
+            </a>{" "}
+            of my work!
+          </p>
+        </>
+      ) : (
+        <p class="empty">Nothing here yet. Check back soon!</p>
+      )}
     </div>
 
-    <div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" hidden>
+    <div
+      role="tabpanel"
+      id="panel-projects"
+      aria-labelledby="tab-projects"
+      hidden
+    >
       <ul class="grid">
         {latestProjects.map((project) => (
           <li>
@@ -113,7 +125,9 @@ const latestProjects = projects.slice(0, 3);
 <script>
   class ContentTabs extends HTMLElement {
     connectedCallback() {
-      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const tabs = [
+        ...this.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+      ];
 
       const select = (chosen: HTMLButtonElement) => {
         for (const tab of tabs) {
@@ -201,5 +215,10 @@ const latestProjects = projects.slice(0, 3);
     .grid {
       grid-template-columns: 1fr;
     }
+  }
+  .empty {
+    margin: 0;
+    padding: 1rem 0;
+    color: var(--text-muted);
   }
 </style>
