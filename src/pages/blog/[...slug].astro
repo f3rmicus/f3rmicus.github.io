@@ -23,8 +23,21 @@ export async function getStaticPaths() {
 }
 
 const { post, prev, next } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
 const time = readingTime(post.body);
+
+const format = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+
+const modified = remarkPluginFrontmatter.lastModified
+  ? new Date(remarkPluginFrontmatter.lastModified)
+  : undefined;
+const showModified = modified && format(modified) !== format(post.data.date);
 
 const tocItems = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const hasToc = tocItems.length > 1;
@@ -41,18 +54,24 @@ const hasToc = tocItems.length > 1;
           <p class="post-description">{post.data.description}</p>
         )}
 
-        <!-- data and read time -->
+        <!-- date and read time -->
         <p class="post-meta">
           <time datetime={post.data.date.toISOString()}>
-            {post.data.date.toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
+            {format(post.data.date)}
           </time>
 
           <span aria-hidden="true">•</span>
           <span>{time} min read</span>
+
+          <!-- last modified date -->
+          {showModified && (
+            <>
+              <span aria-hidden="true">•</span>
+              <span>
+                Updated <time datetime={modified.toISOString()}>{format(modified)}</time>
+              </span>
+            </>
+          )}
         </p>
       </header>
 
@@ -116,6 +135,7 @@ const hasToc = tocItems.length > 1;
 
   .post-meta {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
     margin: 0;
     font-size: 0.9rem;

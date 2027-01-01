@@ -3,6 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import { externalLinks } from './src/lib/external-links';
 import { calloutDirective } from './src/lib/callout';
+import { modifiedTime } from './src/lib/modified-time';
 
 import { satteri } from '@astrojs/markdown-satteri';
 import expressiveCode from 'satteri-expressive-code';
@@ -41,7 +42,7 @@ export default defineConfig({
     syntaxHighlight: false,
     processor: satteri({
       features: { directive: true, math: true },
-      mdastPlugins: [externalLinks, calloutDirective, satteriKatex()],
+      mdastPlugins: [modifiedTime, externalLinks, calloutDirective, satteriKatex()],
       hastPlugins: [
         expressiveCode({
           themes: ["vitesse-dark"],
