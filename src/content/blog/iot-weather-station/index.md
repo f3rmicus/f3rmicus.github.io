@@ -1,8 +1,9 @@
 ---
 title: "Making an IoT Weather Station with ESP32"
-description: "How I made my first IoT project and my thought process as a beginner in hardware and embedded programming."
+description: "Building an IoT weather station with the ESP32 and a BME280 sensor, MQTT for publishing data and Microsoft Azure for deployment. A walkthrough of hardware, Azure, and thoughts learned along the way."
 date: "2026-12-25"
 image: "./assets/esp32-iot.webp"
+draft: true
 ---
 
 ## Introduction
