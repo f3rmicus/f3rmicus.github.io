@@ -1,6 +1,6 @@
 ---
 title: "Course Notes"
-description: ""
+description: "Course notes from Udemy"
 date: 2026-12-31
 ---
 
