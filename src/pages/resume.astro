@@ -1,0 +1,286 @@
+---
+import Base from "../layouts/Base.astro";
+import BookOpenText from "@lucide/astro/icons/book-open-text";
+
+const file = "/Arjit_Praveen_Kumar_Resume.pdf";
+
+const education = [
+  {
+    title: "BMS Institute of Technology and Management",
+    place: "Bangalore, India",
+    detail: "Bachelor of Engineering in Computer Science",
+    date: "Sep 2023 - Jul 2027",
+  },
+  {
+    title: "The Westminster School, Dubai",
+    place: "Dubai, U.A.E",
+    detail: "IGCSE & A-Levels",
+    date: "Sep 2020 - Jul 2023",
+  },
+];
+
+const projects = [
+  {
+    title: "IoT Weather Station",
+    stack: "C++, ESP32, MQTT, Azure IoT Hub, Azure Functions, Cosmos DB",
+    points: [
+      "Built an ESP32-based weather station interfacing with a BME280 sensor over I2C to collect temperature, relative humidity, and atmospheric pressure measurements.",
+      "Implemented MQTT-based telemetry publishing over TLS and integrated Azure IoT Hub for secure device-to-cloud communication.",
+      "Created Python Azure Functions to process, validate, and transform incoming telemetry before storing sensor readings and device diagnostics in Azure Cosmos DB.",
+      "Engineered a React and TypeScript dashboard hosted on Azure Static Web Apps to visualize historical sensor trends, derived weather metrics, and real-time ESP32 diagnostics, including uptime, Wi-Fi signal strength, free heap, and error logs.",
+      "Configured Azure budget alerts to monitor cloud spending and track resource usage.",
+    ],
+  },
+  {
+    title: "CHIP-8 Emulator",
+    stack: "C++, WebAssembly, JavaScript",
+    points: [
+      "Developed a CHIP-8 emulator in C++, implementing the CPU, memory, registers, stack, timers, and display.",
+      "Implemented the complete 35-opcode instruction set and fetch-decode-execute cycle to execute CHIP-8 programs.",
+      "Compiled the emulator to WebAssembly and integrated it with a JavaScript frontend using HTML Canvas for browser-based rendering and keyboard input.",
+    ],
+  },
+  {
+    title: "RFC 862 Echo Server",
+    stack: "C, POSIX Sockets",
+    points: [
+      "Implemented the RFC 862 Echo Protocol over both TCP and UDP using POSIX socket APIs.",
+      "Built a single-process event loop to multiplex multiple TCP clients and UDP traffic without blocking on individual connections.",
+      "Designed efficient socket-based communication supporting both connection-oriented and connectionless protocols.",
+    ],
+  },
+];
+
+const certifications = [
+  { title: "AZ-104: Azure Administrator Associate", issuer: "Microsoft", date: "Expected 2027" },
+  { title: "AZ-900: Azure Fundamentals", issuer: "Microsoft", date: "Dec 2026" },
+];
+
+const skills = {
+  Languages: "Go, Python, Bash, C, C++, PowerShell, SQL",
+  "Cloud Platforms": "Microsoft Azure, AWS, Azure IoT, Azure Functions",
+  "Infrastructure & DevOps": "Linux administration, Terraform, Docker, Podman, Kubernetes, CI/CD, Git, GitLab, Ansible",
+  "Monitoring & Troubleshooting": "Splunk, Postman, Wireshark",
+  "Web Technologies": "JavaScript, TypeScript, React, HTML, CSS, REST APIs",
+  Networking: "TCP/IP, DNS, HTTP/HTTPS, Firewall Configuration, Network Troubleshooting",
+};
+---
+
+<Base>
+  <resume-view>
+  <div class="header">
+    <h1>Resume</h1>
+    <div class="actions">
+      <button
+        type="button"
+        class="button toggle"
+        aria-pressed="false"
+        aria-label="Readable version"
+        title="Readable version"
+      >
+        <BookOpenText size={20} />
+      </button>
+      <a class="button" href={file} target="_blank" rel="noopener">Open</a>
+      <a class="button" href={file} download="Arjit_Praveen_Kumar_Resume.pdf">Download</a>
+    </div>
+  </div>
+
+  <iframe class="viewer" src={file} title="Arjit's resume"></iframe>
+
+  <article class="readable">
+    <h2>Arjit Praveen Kumar</h2>
+    <p class="contact">
+      <a class="link" href="mailto:arjitpkumar@gmail.com">arjitpkumar@gmail.com</a>
+      <a class="link" href="https://linkedin.com/in/arjitpraveen">LinkedIn</a>
+      <a class="link" href="https://github.com/f3rmicus">GitHub</a>
+    </p>
+
+    <h3>Education</h3>
+    {education.map((e) => (
+      <div class="entry">
+        <div class="row">
+          <strong>{e.title}</strong>
+          <span class="meta">{e.date}</span>
+        </div>
+        <div class="meta">{e.detail} · {e.place}</div>
+      </div>
+    ))}
+
+    <h3>Projects</h3>
+    {projects.map((p) => (
+      <div class="entry">
+        <strong>{p.title}</strong>
+        <div class="meta">{p.stack}</div>
+        <ul>
+          {p.points.map((point) => <li>{point}</li>)}
+        </ul>
+      </div>
+    ))}
+
+    <h3>Certifications &amp; Training</h3>
+    {certifications.map((c) => (
+      <div class="entry row">
+        <span><strong>{c.title}</strong> · {c.issuer}</span>
+        <span class="meta">{c.date}</span>
+      </div>
+    ))}
+
+    <h3>Technical Skills</h3>
+    {Object.entries(skills).map(([group, list]) => (
+      <div class="entry">
+        <strong>{group}</strong>
+        <ul class="badges">
+          {list.split(", ").map((skill) => <li>{skill}</li>)}
+        </ul>
+      </div>
+    ))}
+  </article>
+  </resume-view>
+</Base>
+
+<script>
+  class ResumeView extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>(".toggle")!;
+      button.onclick = () => {
+        const on = this.toggleAttribute("data-readable");
+        button.setAttribute("aria-pressed", String(on));
+      };
+    }
+  }
+
+  if (!customElements.get("resume-view")) {
+    customElements.define("resume-view", ResumeView);
+  }
+</script>
+
+<style>
+  resume-view {
+    display: block;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-block: 1rem;
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    font: inherit;
+    border: 0;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    background: var(--surface);
+    border-radius: var(--radius-l);
+    transition: background-color 0.2s ease;
+  }
+
+  .button:hover,
+  .button:focus-visible,
+  .button[aria-pressed="true"] {
+    background: var(--surface-strong);
+  }
+
+  .viewer {
+    display: block;
+    width: 100%;
+    height: 80vh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+  }
+
+  .readable {
+    display: none;
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  resume-view[data-readable] .viewer {
+    display: none;
+  }
+
+  resume-view[data-readable] .readable {
+    display: block;
+  }
+
+  .readable h2 {
+    margin: 0;
+  }
+
+  .readable h3 {
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.25rem 0 0;
+  }
+
+  .entry {
+    margin: 0 0 1rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+  }
+
+  .meta {
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  .readable ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .readable ul.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badges li {
+    padding: 0.15rem 0.65rem;
+    font-size: 0.85rem;
+    background: var(--surface-strong);
+    border-radius: 999px;
+  }
+
+  @media (max-width: 768px) {
+    .viewer,
+    .toggle {
+      display: none;
+    }
+
+    .readable {
+      display: block;
+    }
+  }
+</style>
