@@ -1,6 +1,6 @@
 ---
-import Folder from "@lucide/astro/icons/folder";
-import FileText from "@lucide/astro/icons/file-text";
+import { Folder, FileText } from "@lucide/astro";
+import { render } from "astro:content";
 import type { Note } from "../../lib/notes";
 
 interface Props {
@@ -9,7 +9,31 @@ interface Props {
 }
 
 const { folders, notes } = Astro.props;
+
+const format = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+
+const noteItems = await Promise.all(
+  notes.map(async (note) => {
+    const { remarkPluginFrontmatter } = await render(note);
+
+    const modified = remarkPluginFrontmatter.lastModified
+      ? new Date(remarkPluginFrontmatter.lastModified)
+      : undefined;
+
+    const showModified =
+      modified && note.data.date && format(modified) !== format(note.data.date);
+
+    return { note, modified: showModified ? modified : undefined };
+  }),
+);
 ---
+
 {folders.length + notes.length === 0 ? (
   <p class="empty">Nothing here yet.</p>
 ) : (
@@ -20,20 +44,32 @@ const { folders, notes } = Astro.props;
           <Folder size={20} />
           <span class="name">
             <span class="label">{entry.data.title}</span>
-            {entry.data.description && <span class="sub">{entry.data.description}</span>}
+            {entry.data.description && (
+              <span class="sub">{entry.data.description}</span>
+            )}
           </span>
           <span class="count">{count}</span>
         </a>
       </li>
     ))}
 
-    {notes.map((n) => (
+    {noteItems.map(({ note: n, modified }) => (
       <li>
         <a class="row" href={`/notes/${n.id}`}>
           <FileText size={20} />
           <span class="name">
             <span class="label">{n.data.title}</span>
-            {n.data.description && <span class="sub">{n.data.description}</span>}
+
+            {n.data.description && (
+              <span class="sub">{n.data.description}</span>
+            )}
+
+            {n.data.date && (
+              <span class="date">
+                {format(n.data.date)}
+                {modified && ` · Updated ${format(modified)}`}
+              </span>
+            )}
           </span>
         </a>
       </li>
@@ -97,6 +133,11 @@ const { folders, notes } = Astro.props;
   }
 
   .empty {
+    color: var(--text-muted);
+  }
+  .date {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 </style>

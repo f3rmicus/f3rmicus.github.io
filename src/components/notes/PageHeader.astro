@@ -3,20 +3,44 @@ interface Props {
   title: string;
   description?: string;
   date?: Date;
+  modified?: Date;
 }
 
-const { title, description, date } = Astro.props;
+const { title, description, date, modified } = Astro.props;
+
+const format = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
 ---
+
 <header>
   <h1>{title}</h1>
+
   {description && <p class="desc">{description}</p>}
-  {date && (
-    <p class="meta">
+
+  <p class="meta">
+    {date && (
       <time datetime={date.toISOString()}>
-        {date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+        {format(date)}
       </time>
-    </p>
-  )}
+    )}
+
+    {modified && (
+      <>
+        <span aria-hidden="true">•</span>
+        <span>
+          Updated{" "}
+          <time datetime={modified.toISOString()}>
+            {format(modified)}
+          </time>
+        </span>
+      </>
+    )}
+  </p>
 </header>
 
 <style>
@@ -39,6 +63,10 @@ const { title, description, date } = Astro.props;
   }
 
   .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
     font-size: 0.9rem;
     color: var(--text-muted);
   }

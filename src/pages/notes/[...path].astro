@@ -22,7 +22,21 @@ export async function getStaticPaths() {
 }
 
 const { entry, crumbs, kids } = Astro.props;
-const { Content, headings } = await render(entry);
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+
+const modified = remarkPluginFrontmatter.lastModified
+  ? new Date(remarkPluginFrontmatter.lastModified)
+  : undefined;
+
+const format = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+
+const showModified = modified && format(modified) !== format(entry.data.date);
 
 const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const hasToc = !kids && tocItems.length > 1;
@@ -37,9 +51,12 @@ const hasToc = !kids && tocItems.length > 1;
         title={entry.data.title}
         description={entry.data.description}
         date={entry.data.date}
+        modified={showModified ? modified : undefined}
       />
 
-      <div class="prose"><Content /></div>
+      <div class="prose">
+        <Content />
+      </div>
 
       {kids && <NoteRows folders={kids.folders} notes={kids.notes} />}
     </article>
