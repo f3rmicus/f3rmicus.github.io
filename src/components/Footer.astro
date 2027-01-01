@@ -1,6 +1,7 @@
 ---
 import stamp from "../assets/stamp.png";
 import Github from "../assets/github.svg";
+import Linkedin from "../assets/linkedin.svg";
 import { Mail, Copyright } from "@lucide/astro";
 import { SITE } from "../site";
 
@@ -14,7 +15,7 @@ const year = new Date().getFullYear();
     <span class="copyright">
       <Copyright size={16} />
       <span>
-        {year} {siteTitle}
+        2026 - {year} {siteTitle}
       </span>
     </span>
   </div>
@@ -28,6 +29,16 @@ const year = new Date().getFullYear();
     >
       <Github width="26" height="26" class="github" />
     </a>
+
+    <a
+      href="https://www.linkedin.com/in/arjitpraveen/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="LinkedIn"
+    >
+      <Linkedin width="26" height="26" class="linkedin" />
+    </a>
+
     <a href="mailto:fermicus@proton.me" aria-label="Email">
       <Mail size={24} />
     </a>
@@ -86,12 +97,24 @@ const year = new Date().getFullYear();
     transition: color 0.25s ease;
   }
 
-  .github {
+  .github,
+  .linkedin {
     fill: currentColor;
   }
 
   .socials a:hover,
   .socials a:focus-visible {
     color: var(--text-strong);
+  }
+
+  @media (max-width: 768px) {
+    footer {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .socials {
+      gap: 1.5rem;
+    }
   }
 </style>
