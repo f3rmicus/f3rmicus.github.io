@@ -1,5 +1,5 @@
 ---
 title: German Notes
-description: Wir suchen dich!
+description: Deutscher Wortschatz und deutsche Grammatik
 date: 2026-12-28
 ---
