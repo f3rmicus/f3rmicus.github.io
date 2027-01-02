@@ -1,5 +1,5 @@
 ---
 title: Docker
-description: Docker? I can't even dock her!
+description: Docker stuff ig
 date: 2026-12-28
 ---
