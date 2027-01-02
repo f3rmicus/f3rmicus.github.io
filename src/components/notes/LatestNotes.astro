@@ -1,0 +1,130 @@
+---
+import { render } from "astro:content";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import { isFolder, type Note } from "../../lib/notes";
+
+interface Props {
+  notes: Note[];
+}
+
+const format = (date: Date) =>
+  date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+
+const dated = await Promise.all(
+  Astro.props.notes
+    .filter((note) => !isFolder(note))
+    .map(async (note) => {
+      const { remarkPluginFrontmatter } = await render(note);
+      const modified = remarkPluginFrontmatter.lastModified
+        ? new Date(remarkPluginFrontmatter.lastModified)
+        : undefined;
+      const posted = note.data.date;
+      // "updated" means changed on a later day than it was posted
+      const updated = Boolean(
+        modified && posted && modified > posted && format(modified) !== format(posted),
+      );
+      return { note, date: updated ? modified : (posted ?? modified), updated };
+    }),
+);
+
+const latest = dated
+  .flatMap(({ note, date, updated }) => (date ? [{ note, date, updated }] : []))
+  // updated notes first, newest update leftmost, then the rest by post date
+  .sort(
+    (a, b) =>
+      Number(b.updated) - Number(a.updated) ||
+      b.date.valueOf() - a.date.valueOf(),
+  )
+  .slice(0, 3);
+---
+
+{latest.length > 0 && (
+  <section aria-label="Last updated notes">
+    <ul>
+      {latest.map(({ note, date, updated }) => (
+        <li>
+          <a class="card" href={`/notes/${note.id}`}>
+            {updated && <Sparkles size={16} class="sparkles" aria-hidden="true" />}
+            <span class="label">{note.data.title}</span>
+            {note.data.description && <span class="sub">{note.data.description}</span>}
+            <span class="date">
+              {updated && "Updated "}
+              <time datetime={date.toISOString()}>{format(date)}</time>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  section {
+    margin-bottom: 1rem;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+  }
+
+  .card {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem;
+    color: inherit;
+    text-decoration: none;
+    background: color-mix(in srgb, var(--link) 10%, var(--surface));
+    border-radius: var(--radius-l);
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    background: color-mix(in srgb, var(--link) 18%, var(--surface));
+  }
+
+  .card :global(.sparkles) {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    color: var(--link);
+  }
+
+  .label {
+    padding-right: 1.5rem;
+    font-weight: 500;
+  }
+
+  .sub {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+  }
+
+  .date {
+    margin-top: auto;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 768px) {
+    ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
