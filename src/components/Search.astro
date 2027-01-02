@@ -1,0 +1,61 @@
+---
+---
+
+<link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+<script is:inline type="module" src="/pagefind/pagefind-component-ui.js"></script>
+
+<div class="search" data-pf-theme="dark">
+  <pagefind-modal-trigger placeholder="Search notes"></pagefind-modal-trigger>
+  <pagefind-modal reset-on-close></pagefind-modal>
+</div>
+
+<style>
+  .search {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+
+    --pf-font: var(--font-sans);
+    --pf-text: var(--text);
+    --pf-text-secondary: var(--text-soft);
+    --pf-text-muted: var(--text-soft);
+    --pf-background: var(--bg-elevated);
+    --pf-border: var(--border);
+    --pf-border-focus: var(--border-strong);
+    --pf-hover: var(--surface-strong);
+    --pf-mark: var(--link);
+    --pf-outline-focus: var(--link);
+    --pf-border-radius: var(--radius-l);
+    --pf-input-height: 44px;
+    --pf-modal-backdrop: rgba(0, 0, 0, 0.7);
+    --pf-modal-max-width: 36rem;
+  }
+
+  .search :global(pagefind-modal-trigger) {
+    display: block;
+    width: 100%;
+  }
+
+  .search :global(pagefind-modal-trigger button) {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    .search :global(dialog) {
+      inset: 0 !important;
+      width: calc(100vw - 2rem) !important;
+      max-width: calc(100vw - 2rem) !important;
+      height: 70dvh !important;
+      max-height: 70dvh !important;
+      margin: 10dvh auto auto !important;
+      overflow: hidden !important;
+      border: 1px solid var(--border-strong) !important;
+      border-radius: var(--radius-l) !important;
+    }
+
+    .search :global(dialog > *) {
+      max-height: 100% !important;
+    }
+  }
+</style>

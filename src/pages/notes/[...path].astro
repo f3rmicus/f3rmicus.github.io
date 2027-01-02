@@ -46,7 +46,10 @@ const hasToc = !kids && tocItems.length > 1;
   <Crumbs items={crumbs} current={entry.data.title} />
 
   <div class:list={["layout", { "has-toc": hasToc }]}>
-    <article>
+
+    <!-- search box -->
+    <article data-pagefind-body={kids ? undefined : true}>
+      
       <PageHeader
         title={entry.data.title}
         description={entry.data.description}

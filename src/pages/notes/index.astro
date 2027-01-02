@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import PageHeader from "../../components/notes/PageHeader.astro";
 import NoteRows from "../../components/notes/NoteRows.astro";
+import Search from "../../components/Search.astro";
 import LatestNotes from "../../components/notes/LatestNotes.astro";
 import { getNotes, childrenOf } from "../../lib/notes";
 
@@ -11,6 +12,7 @@ const { folders, notes } = childrenOf(all, "");
 
 <Base title="Notes">
   <PageHeader title="Notes" />
+  <Search />
   <LatestNotes notes={all} />
   <NoteRows folders={folders} notes={notes} />
 </Base>
